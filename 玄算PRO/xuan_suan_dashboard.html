@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>玄算Pro · 仪表盘中控</title>
+  <style>
+    :root{
+      --dark:#0f0f1a; --panel:rgba(255,255,255,0.04);
+      --gold:#d4af37; --red:#c62f2f; --muted:#9aa0a6;
+      --glass:rgba(255,255,255,0.03); --radius:12px;
+      --accent: linear-gradient(90deg,var(--gold),var(--red));
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+      background:linear-gradient(135deg,#0f0f1a 0%, #141422 100%); color:#f3f3f3;
+      padding:18px;
+    }
+    .wrap{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:240px 1fr 320px;gap:14px}
+    @media(max-width:1100px){.wrap{grid-template-columns:1fr; padding:12px}}
+    /* left nav */
+    .nav{background:var(--panel);border-radius:var(--radius);padding:12px;border:1px solid rgba(255,255,255,0.02)}
+    .logo{height:56px;width:56px;border-radius:50%;background:radial-gradient(circle,var(--gold),var(--red));margin:0 auto 10px;box-shadow:0 8px 20px rgba(0,0,0,0.5)}
+    .nav h2{font-size:16px;margin:8px 0 2px;text-align:center;background:var(--accent);-webkit-background-clip:text;color:transparent}
+    .nav p{margin:0;text-align:center;color:var(--muted);font-size:12px}
+    .menu{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .menu button{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px;color:var(--muted);cursor:pointer;text-align:left}
+    .menu button.active{background:linear-gradient(90deg, rgba(212,175,55,0.08), rgba(198,47,47,0.03));color:var(--gold);border-color:rgba(212,175,55,0.12)}
+    /* center content */
+    .main{display:flex;flex-direction:column;gap:12px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--panel);border-radius:var(--radius);border:1px solid rgba(255,255,255,0.02)}
+    .topbar .left{display:flex;gap:12px;align-items:center}
+    .title h1{margin:0;font-size:18px;background:var(--accent);-webkit-background-clip:text;color:transparent}
+    .controls{display:flex;gap:8px}
+    .btn{padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--red),#ff5a5a);color:#fff}
+    .btn-ghost{background:transparent;color:var(--gold);border:1px solid rgba(212,175,55,0.12)}
+    .stats{display:flex;gap:12px}
+    .stat{background:var(--panel);padding:10px;border-radius:10px;flex:1;border:1px solid rgba(255,255,255,0.02);text-align:center}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:1100px){.grid{grid-template-columns:1fr}}
+    .panel{background:var(--panel);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .match-card{padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02);margin-bottom:10px}
+    .teams{font-weight:800}
+    .meta{color:var(--muted);font-size:12px}
+    .tabs{display:flex;gap:6px;margin-top:10px}
+    .tab{padding:6px 8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.03);cursor:pointer;color:var(--muted);font-weight:700}
+    .tab.active{background:linear-gradient(90deg, rgba(212,175,55,0.12), rgba(198,47,47,0.06));color:var(--gold)}
+    .bar-wrap{height:12px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;margin-top:8px}
+    .bar{height:100%;width:0%;transition:width 700ms cubic-bezier(.2,.9,.3,1)}
+    .bar-main{background:linear-gradient(90deg,#ffda7a,#ffd54a)}
+    .bar-draw{background:linear-gradient(90deg,#b2dff0,#7ed0ff)}
+    .bar-away{background:linear-gradient(90deg,#ff9a9a,#ff6b6b)}
+    .small-chart{height:90px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.02)}
+    .numbers{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .num{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.03)}
+    .num.red{background:linear-gradient(90deg,#ff9a9a,#ff6b6b)}
+    .num.blue{background:linear-gradient(90deg,#7ed0ff,#b2dff0);color:#021124}
+    /* right panel controls */
+    .right{background:var(--panel);border-radius:var(--radius);padding:12px;border:1px solid rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:12px}
+    .slider{display:flex;flex-direction:column;gap:8px}
+    input[type=range]{-webkit-appearance:none;height:6px;border-radius:999px;background:rgba(255,255,255,0.03);outline:none}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 2px 6px rgba(0,0,0,0.4)}
+    .kbd{font-size:12px;color:var(--muted);background:rgba(0,0,0,0.3);padding:6px;border-radius:6px;text-align:center}
+    footer{margin-top:14px;grid-column:1/-1;padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);color:var(--muted);font-size:13px;border:1px solid rgba(255,255,255,0.02)}
+    .toast{position:fixed;right:20px;bottom:22px;background:rgba(0,0,0,0.75);color:#fff;padding:10px 12px;border-radius:8px;opacity:0;transform:translateY(10px);transition:all 220ms ease;z-index:999}
+    .toast.show{opacity:1;transform:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- left nav -->
+    <aside class="nav">
+      <div class="logo" aria-hidden="true"></div>
+      <h2>玄算Pro</h2>
+      <p>AI 娱乐中枢</p>
+      <div class="menu" role="navigation" aria-label="主菜单">
+        <button class="active" data-target="overview">仪表盘</button>
+        <button data-target="matches">足彩多玩法</button>
+        <button data-target="dlt">大乐透</button>
+        <button data-target="ssq">双色球</button>
+        <button data-target="settings">设置</button>
+      </div>
+    </aside>
+
+    <!-- center main -->
+    <main class="main">
+      <div class="topbar">
+        <div class="left">
+          <div class="title"><h1>玄算Pro · 仪表盘</h1><div style="color:var(--muted);font-size:12px">AI趋势演示 · 文化可视化</div></div>
+        </div>
+        <div class="controls">
+          <div class="kbd" id="lastRun">上次演算：刚刚</div>
+          <button class="btn btn-ghost" id="recalcAll">全部重新演算</button>
+          <button class="btn btn-primary" id="saveSnapshot">导出快照（PNG）</button>
+        </div>
+      </div>
+
+      <!-- top stats -->
+      <div class="stats">
+        <div class="stat"><div style="color:var(--muted)">AI 平均信心</div><div style="font-size:20px;font-weight:800" id="avgConf">—</div></div>
+        <div class="stat"><div style="color:var(--muted)">活跃模块</div><div style="font-size:20px;font-weight:800" id="activeModule">仪表盘</div></div>
+        <div class="stat"><div style="color:var(--muted)">演示次数</div><div style="font-size:20px;font-weight:800" id="runs">0</div></div>
+      </div>
+
+      <!-- content area -->
+      <section id="contentArea">
+        <!-- Overview: small widgets -->
+        <div id="overview">
+          <div class="grid">
+            <div class="panel">
+              <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800">近期足彩（概览）</div><div style="color:var(--muted)">多玩法展示</div></div>
+              <div id="matchSummary" style="margin-top:10px"></div>
+            </div>
+
+            <div class="panel">
+              <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800">随机数字总览</div><div style="color:var(--muted)">大乐透 / 双色球</div></div>
+              <div style="margin-top:8px" id="lottoSummary"></div>
+            </div>
+          </div>
+
+          <div class="grid" style="margin-top:12px">
+            <div class="panel">
+              <div style="font-weight:800">足彩详细（快速入口）</div>
+              <div id="matchesQuick" style="margin-top:8px"></div>
+            </div>
+            <div class="panel">
+              <div style="font-weight:800">趋势画廊</div>
+              <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div class="small-chart" id="miniK1"><canvas id="miniCanvas1" width="250" height="80"></canvas></div>
+                <div class="small-chart" id="miniK2"><canvas id="miniCanvas2" width="250" height="80"></canvas></div>
+                <div class="small-chart" id="miniK3"><canvas id="miniCanvas3" width="250" height="80"></canvas></div>
+                <div class="small-chart" id="miniK4"><canvas id="miniCanvas4" width="250" height="80"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Matches page -->
+        <div id="matches" style="display:none">
+          <div style="font-weight:800;margin-bottom:8px">足彩多玩法</div>
+          <div id="matchesContainer"></div>
+        </div>
+
+        <!-- DLT page -->
+        <div id="dlt" style="display:none">
+          <div style="font-weight:800">大乐透（5+2）</div>
+          <div style="margin-top:8px" class="small-chart"><canvas id="dltK" width="600" height="90"></canvas></div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="btn btn-primary" id="genDlt">生成大乐透</button><button class="btn btn-ghost" id="copyDlt">复制</button></div>
+          <div id="dltNumbers" class="numbers" style="margin-top:8px"></div>
+        </div>
+
+        <!-- SSQ page -->
+        <div id="ssq" style="display:none">
+          <div style="font-weight:800">双色球（6+1）</div>
+          <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="small-chart"><canvas id="ssqKred" width="300" height="90"></canvas></div>
+            <div class="small-chart"><canvas id="ssqKblue" width="300" height="90"></canvas></div>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="btn btn-primary" id="genSsq">生成双色球</button><button class="btn btn-ghost" id="copySsq">复制</button></div>
+          <div id="ssqNumbers" class="numbers" style="margin-top:8px"></div>
+        </div>
+
+        <!-- settings -->
+        <div id="settings" style="display:none">
+          <div style="font-weight:800">设置 · 权重调整（实时生效）</div>
+          <div style="margin-top:8px" class="slider">
+            <label>赔率权重： <span id="wOdds">0.6</span></label>
+            <input type="range" id="weightOdds" min="0" max="1" step="0.05" value="0.6">
+            <label>卦象权重： <span id="wGua">0.2</span></label>
+            <input type="range" id="weightGua" min="0" max="1" step="0.05" value="0.2">
+            <label>噪声强度： <span id="wNoise">0.2</span></label>
+            <input type="range" id="weightNoise" min="0" max="1" step="0.05" value="0.2">
+          </div>
+          <div style="margin-top:10px;color:var(--muted)">说明：权重不是预测参数，仅影响演示的“能量表现”。</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- right control panel -->
+    <aside class="right">
+      <div style="font-weight:800">快速控制</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" id="recalcBtn">AI 重新演算</button>
+        <button class="btn btn-ghost" id="regenNumbers">重置数字</button>
+      </div>
+
+      <div style="font-weight:800">当前权重</div>
+      <div style="display:flex;gap:8px;align-items:center"><div style="color:var(--muted);font-size:12px">赔率</div><div id="showOdds" style="font-weight:800">0.6</div></div>
+      <div style="display:flex;gap:8px;align-items:center"><div style="color:var(--muted);font-size:12px">卦象</div><div id="showGua" style="font-weight:800">0.2</div></div>
+      <div style="display:flex;gap:8px;align-items:center"><div style="color:var(--muted);font-size:12px">噪声</div><div id="showNoise" style="font-weight:800">0.2</div></div>
+
+      <div style="font-weight:800;margin-top:8px">提示</div>
+      <div style="color:var(--muted);font-size:13px">移动端适配已启用；可用导出快照保存当前画面。</div>
+    </aside>
+
+    <footer>
+      <div style="font-weight:700;color:var(--gold)">免责声明（重要）</div>
+      <p style="margin:8px 0 0 0">本页面为玄算Pro AI娱乐演示，所有能量、趋势与数字组合完全用于文化娱乐、可视化与产品原型演示，不构成任何形式的投注或投资建议。请理性使用并遵守当地法律法规。</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">已复制（仅娱乐）</div>
+
+  <script>
+    // ================= utilities
+    function randInt(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+    function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+    function pad(n){return String(n).padStart(2,'0')}
+    function showToast(msg){const t=document.getElementById('toast');t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1400)}
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',\"'\":\"&#39;\"}[c])); }
+
+    // ================= state & weights
+    let runs = 0;
+    const state = {
+      weightOdds: parseFloat(document.getElementById('weightOdds').value),
+      weightGua: parseFloat(document.getElementById('weightGua').value),
+      weightNoise: parseFloat(document.getElementById('weightNoise').value)
+    };
+
+    // sample matches
+    const matches = [
+      {id:'m1',home:'纳萨夫',away:'阿布联',time:'11-03 21:45',odds:{home:4.10,draw:3.90,away:1.59},gua:'乾为天',recentGoals:[1,2]},
+      {id:'m2',home:'多哈杜海',away:'迪拜国青',time:'11-04 00:00',odds:{home:2.72,draw:3.45,away:2.12},gua:'艮为山',recentGoals:[0,1]},
+      {id:'m3',home:'赖扬加拉',away:'利雅新月',time:'11-04 02:15',odds:{home:8.05,draw:5.60,away:1.21},gua:'兑为泽',recentGoals:[2,3]}
+    ];
+
+    // compute with weights applied (affects demonstration)
+    function computeMatch(m){
+      const inv = {h:1/m.odds.home,d:1/m.odds.draw,a:1/m.odds.away};
+      const sumInv = inv.h+inv.d+inv.a;
+      let p = {h:inv.h/sumInv,d:inv.d/sumInv,a:inv.a/sumInv}; // base
+      // combine weights: odds dominant, gua adds bias, noise random
+      const biasMap = {'乾为天':{h:-6,d:2,a:8},'艮为山':{h:4,d:6,a:-4},'兑为泽':{h:-8,d:4,a:12},'坎为水':{h:0,d:2,a:4},'离为火':{h:2,d:-2,a:6}};
+      const gBias = biasMap[m.gua] || {h:0,d:0,a:0};
+      // derive base score 0-100 from odds
+      let base = {h: p.h*100*dFactor(state.weightOdds), d: p.d*100*dFactor(state.weightOdds), a: p.a*100*dFactor(state.weightOdds)};
+      // apply gua
+      base.h += gBias.h * state.weightGua;
+      base.d += gBias.d * state.weightGua;
+      base.a += gBias.a * state.weightGua;
+      // noise
+      base.h += (Math.random()*2-1)*10*state.weightNoise;
+      base.d += (Math.random()*2-1)*10*state.weightNoise;
+      base.a += (Math.random()*2-1)*10*state.weightNoise;
+      // normalize to sum 100
+      let total = base.h + base.d + base.a;
+      let home = Math.round((base.h/total)*100);
+      let draw = Math.round((base.d/total)*100);
+      let away = 100 - home - draw;
+      // confidence as skew + weights
+      let skew = Math.max(home,draw,away) - Math.min(home,draw,away);
+      let conf = clamp(Math.round(40 + skew*0.6 + state.weightOdds*20 - state.weightNoise*10 + (Math.random()*8-4)), 25, 98);
+      // extras
+      const tg = computeTotalGoalsTrend(p, m.recentGoals);
+      const handicap = simulateHandicap(p);
+      const half = simulateHalf(p);
+      const grid = simulateScoreGrid(p);
+      return {home,draw,away,confidence:conf,tg,handicap,half,grid};
+    }
+    function dFactor(w){ return 1 + (w-0.5)*0.6 } // slight scaling by weight
+
+    function computeTotalGoalsTrend(p, recent){
+      const avg = (recent && recent.length>0) ? recent.reduce((a,b)=>a+b,0)/recent.length : 2.6;
+      const base = (p.h + p.a) / 2;
+      const a0 = clamp(Math.round(20 + (1 - Math.abs(avg-2.5)/2)*20 + Math.random()*8 - 4), 6, 80);
+      const a1 = clamp(Math.round(40 + base*20 + Math.random()*8 - 4), 10, 90);
+      const a2 = clamp(100 - a0 - a1, 4, 90);
+      return {'0-1':a0,'2-3':a1,'4+':a2};
+    }
+    function simulateHandicap(p){
+      const shift=0.12*state.weightOdds;
+      const rawH = p.h, rawD = p.d, rawA = p.a;
+      const h = clamp(Math.round((rawH-shift)/(rawH+rawD+rawA-shift)*100),2,96);
+      const d = clamp(Math.round((rawD)/(rawH+rawD+rawA-shift)*100),2,96);
+      const a = 100-h-d;
+      return {raw:{home:Math.round(rawH*100),draw:Math.round(rawD*100),away:Math.round(rawA*100)},shifted:{home:h,draw:d,away:a}};
+    }
+    function simulateHalf(p){
+      const firstHome = clamp(Math.round(p.h*100* (0.45 + Math.random()*0.2)),2,96);
+      const firstDraw = clamp(Math.round(p.d*100*(0.45 + Math.random()*0.2)),2,96);
+      const a = 100 - firstHome - firstDraw;
+      return {first:{home:firstHome,draw:firstDraw,away:a},full:{home:Math.round(p.h*100),draw:Math.round(p.d*100),away:Math.round(p.a*100)}};
+    }
+    function simulateScoreGrid(p){
+      const candidates=['1:0','0:1','1:1','2:1','1:2','2:2','0:0','3:1','1:3'];
+      const arr=candidates.map(c=>({score:c,weight:Math.round(Math.random()*40 + (Math.random()*10))}));
+      arr.sort((a,b)=>b.weight-a.weight);
+      return arr.slice(0,6);
+    }
+
+    // ================= render functions
+    function renderOverview(){
+      // match summary small
+      const sum = document.getElementById('matchSummary');
+      sum.innerHTML='';
+      let confidences = [];
+      matches.forEach(m=>{
+        const s = computeMatch(m);
+        confidences.push(s.confidence);
+        const div = document.createElement('div');
+        div.className='match-card';
+        div.innerHTML = `<div style="display:flex;justify-content:space-between"><div><div class="teams">${escapeHtml(m.home)} <span style="color:var(--muted)">vs</span> ${escapeHtml(m.away)}</div><div class="meta">${escapeHtml(m.gua)} · ${escapeHtml(m.time)}</div></div><div style="text-align:right"><div class="meta">信心 ${s.confidence}/100</div></div></div>
+          <div style="display:flex;gap:8px;margin-top:8px"><div style="flex:1"><div class="label">主 ${s.home}</div><div class="bar-wrap"><div class="bar bar-main" style="width:${s.home}%"></div></div></div><div style="flex:1"><div class="label">平 ${s.draw}</div><div class="bar-wrap"><div class="bar bar-draw" style="width:${s.draw}%"></div></div></div><div style="flex:1"><div class="label">客 ${s.away}</div><div class="bar-wrap"><div class="bar bar-away" style="width:${s.away}%"></div></div></div></div>`;
+        sum.appendChild(div);
+      });
+      // avg confidence
+      const avg = Math.round(confidences.reduce((a,b)=>a+b,0)/confidences.length || 0);
+      document.getElementById('avgConf').textContent = avg + '/100';
+      document.getElementById('runs').textContent = runs;
+      document.getElementById('lastRun').textContent = '上次演算：刚刚';
+      // mini k charts
+      drawK('miniCanvas1', randomTrend(24), '#d4af37');
+      drawK('miniCanvas2', randomTrend(24), '#ff9a9a');
+      drawK('miniCanvas3', randomTrend(24), '#7ed0ff');
+      drawK('miniCanvas4', randomTrend(24), '#ffd54a');
+    }
+
+    function renderMatchesPage(){
+      const cont = document.getElementById('matchesContainer'); cont.innerHTML='';
+      matches.forEach(m=>{
+        const s = computeMatch(m);
+        const wrapper = document.createElement('div'); wrapper.className='match-card';
+        wrapper.innerHTML = `<div style="display:flex;justify-content:space-between"><div><div class="teams">${escapeHtml(m.home)} <span style="color:var(--muted)">vs</span> ${escapeHtml(m.away)}</div><div class="meta">${escapeHtml(m.gua)} · ${escapeHtml(m.time)}</div></div><div style="text-align:right"><div class="meta">AI信心：${s.confidence}/100</div></div></div>
+          <div class="tabs"><div class="tab active" data-tab="spf">胜平负</div><div class="tab" data-tab="tg">总进球</div><div class="tab" data-tab="let">让球</div><div class="tab" data-tab="half">半/全</div><div class="tab" data-tab="score">比分热力</div></div>
+          <div class="content" id="content-${m.id}" style="margin-top:10px"></div>`;
+        cont.appendChild(wrapper);
+        // initial render
+        renderMatchSection(m,s,'spf');
+        // attach tab logic
+        wrapper.querySelectorAll('.tab').forEach(t=>{
+          t.addEventListener('click', ()=>{
+            wrapper.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+            t.classList.add('active');
+            renderMatchSection(m,s,t.getAttribute('data-tab'));
+          });
+        });
+      });
+    }
+
+    function renderMatchSection(m,s,tab='spf'){
+      const el = document.getElementById('content-'+m.id);
+      if(!el) return;
+      if(tab==='spf'){
+        el.innerHTML = `<div style="display:flex;gap:8px"><div style="flex:1"><div class="label">主胜</div><div class="big">${s.home}</div><div class="bar-wrap"><div class="bar bar-main" style="width:${s.home}%"></div></div></div><div style="flex:1"><div class="label">平局</div><div class="big">${s.draw}</div><div class="bar-wrap"><div class="bar bar-draw" style="width:${s.draw}%"></div></div></div><div style="flex:1"><div class="label">客胜</div><div class="big">${s.away}</div><div class="bar-wrap"><div class="bar bar-away" style="width:${s.away}%"></div></div></div></div><div style="margin-top:8px;color:#efe7d1">AI结语：${interpretSPF(s,m)}</div>`;
+      } else if(tab==='tg'){
+        el.innerHTML = `<div style="display:flex;gap:8px"><div style="flex:1"><div class="label">0-1球</div><div class="big">${s.tg['0-1']}</div><div class="bar-wrap"><div class="bar bar-main" style="width:${s.tg['0-1']}%"></div></div></div><div style="flex:1"><div class="label">2-3球</div><div class="big">${s.tg['2-3']}</div><div class="bar-wrap"><div class="bar bar-draw" style="width:${s.tg['2-3']}%"></div></div></div><div style="flex:1"><div class="label">4+球</div><div class="big">${s.tg['4+']}</div><div class="bar-wrap"><div class="bar bar-away" style="width:${s.tg['4+']}%"></div></div></div></div><div style="margin-top:8px;color:#efe7d1">AI解读：能量分布指示本场进球区间强弱（仅娱乐）</div>`;
+      } else if(tab==='let'){
+        el.innerHTML = `<div style="display:flex;gap:8px"><div style="flex:1"><div class="label">原始</div><div class="big">主${s.home} 平${s.draw} 客${s.away}</div></div><div style="flex:1"><div class="label">让1球</div><div class="big">主${s.handicap.shifted.home} 平${s.handicap.shifted.draw} 客${s.handicap.shifted.away}</div></div></div><div style="margin-top:8px;color:#efe7d1">示例：让球后能量变化（演示）</div>`;
+      } else if(tab==='half'){
+        el.innerHTML = `<div style="display:flex;gap:8px"><div style="flex:1"><div class="label">上半场</div><div class="big">主${s.half.first.home} 平${s.half.first.draw}</div></div><div style="flex:1"><div class="label">全场</div><div class="big">主${s.half.full.home} 平${s.half.full.draw} 客${s.half.full.away}</div></div></div><div style="margin-top:8px;color:#efe7d1">示例：分段趋势对比（仅娱乐）</div>`;
+      } else if(tab==='score'){
+        let html = '<div style="display:flex;gap:6px;flex-wrap:wrap">';
+        s.grid.forEach(g=>{ html += `<div class="num" style="background:rgba(255,255,255,0.03);border-radius:6px;padding:6px 10px">${g.score}</div>`});
+        html += '</div><div style="margin-top:8px;color:#efe7d1">AI热力：展示相对可能比分节点（演示）</div>';
+        el.innerHTML = html;
+      }
+    }
+
+    function interpretSPF(s,m){
+      const top = Math.max(s.home,s.draw,s.away);
+      const tend = top===s.home? '倾向 主胜（娱乐）': top===s.draw? '倾向 平局（娱乐）':'倾向 客胜（娱乐）';
+      const extra = {'乾为天':'乾阳聚势，末段有能量汇聚；','艮为山':'守势为主，波动小；','兑为泽':'动量大，节奏关键；'}[m.gua]||'';
+      return `${tend} ${extra}`;
+    }
+
+    // ============== mini k drawing (canvas)
+    function randomTrend(len=24){ let v=50; const arr=[]; for(let i=0;i<len;i++){ v += (Math.random()-0.5)*10* (1 - state.weightNoise*0.6); v = clamp(v,18,88); arr.push(v);} return arr; }
+    function drawK(canvasId, points, color){
+      const c = (typeof canvasId === 'string') ? document.getElementById(canvasId) : canvasId;
+      if(!c) return; const ctx = c.getContext('2d'); const w=c.width, h=c.height;
+      ctx.clearRect(0,0,w,h); ctx.beginPath(); for(let i=0;i<points.length;i++){ const x=i*(w/(points.length-1)); const y=h - (points[i]/100)*h; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
+      // fill
+      const g = ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,'rgba(212,175,55,0.12)'); g.addColorStop(1,'rgba(198,47,47,0.02)');
+      ctx.fillStyle = g; ctx.globalAlpha = 0.08; ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    }
+
+    function drawKById(id, color){ const canvas = document.getElementById(id); drawK(canvas, randomTrend(24), color); }
+
+    // =============== lottery generation
+    function pickUnique(a,b,n){ const s=new Set(); while(s.size<n) s.add(randInt(a,b)); return Array.from(s); }
+    function calcNumberEnergy(main, extra, gua){
+      const sumMain = main.reduce((x,y)=>x+y,0);
+      const spread = Math.max(...main) - Math.min(...main);
+      const parity = main.filter(x=>x%2===0).length;
+      let base = Math.round((spread/(main.length))*8 + (parity/main.length)*18 + (sumMain%50)/2);
+      let energy = clamp(Math.round(base + (extra? ((Array.isArray(extra)? extra.reduce((a,b)=>a+b,0):extra)%10):0) + (Math.random()*10-5)), 20, 98);
+      if(gua){ const map={'乾为天':6,'兑为泽':8,'艮为山':4}; energy = clamp(energy + (map[gua]||0), 20, 98); }
+      return energy;
+    }
+    function genDlt(){ const front = pickUnique(1,35,5).sort((a,b)=>a-b); const back = pickUnique(1,12,2).sort((a,b)=>a-b); const energy = calcNumberEnergy(front,back); return {front,back,energy}; }
+    function genSsq(){ const red = pickUnique(1,33,6).sort((a,b)=>a-b); const blue=[randInt(1,16)]; const gua = chooseGua(red); const energy = calcNumberEnergy(red,blue,gua); return {red,blue,gua,energy}; }
+    function chooseGua(numbers){ const s = numbers.reduce((a,b)=>a+b,0); const keys=['乾为天','兑为泽','艮为山','坎为水','离为火']; return keys[s%keys.length]; }
+
+    // render lotto areas
+    function renderDlt(r){ const el=document.getElementById('dltNumbers'); el.innerHTML=''; r.front.forEach(n=>{ const d=document.createElement('div'); d.className='num red'; d.textContent=pad(n); el.appendChild(d); }); r.back.forEach(n=>{ const d=document.createElement('div'); d.className='num blue'; d.textContent=pad(n); el.appendChild(d); }); drawK('dltK', randomTrend(28), '#d4af37'); document.getElementById('lottoSummary').innerText = `大乐透能量 ${r.energy}`; }
+    function renderSsq(r){ const el=document.getElementById('ssqNumbers'); el.innerHTML=''; r.red.forEach(n=>{ const d=document.createElement('div'); d.className='num red'; d.textContent=pad(n); el.appendChild(d); }); r.blue.forEach(n=>{ const d=document.createElement('div'); d.className='num blue'; d.textContent=pad(n); el.appendChild(d); }); drawK('ssqKred', randomTrend(20), '#ff9a9a'); drawK('ssqKblue', randomTrend(20), '#7ed0ff'); document.getElementById('lottoSummary').innerText = `双色球能量 ${r.energy} （卦：${r.gua}）`; }
+
+    // ================= initial render & handlers
+    function doFullRender(){
+      runs += 1; document.getElementById('runs').textContent = runs;
+      renderOverview(); renderMatchesPage(); // update pages
+    }
+
+    // menu nav
+    document.querySelectorAll('.menu button').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        document.querySelectorAll('.menu button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+        const t = b.getAttribute('data-target'); document.getElementById('overview').style.display = t==='overview' ? 'block' : 'none';
+        document.getElementById('matches').style.display = t==='matches' ? 'block' : 'none';
+        document.getElementById('dlt').style.display = t==='dlt' ? 'block' : 'none';
+        document.getElementById('ssq').style.display = t==='ssq' ? 'block' : 'none';
+        document.getElementById('settings').style.display = t==='settings' ? 'block' : 'none';
+        document.getElementById('activeModule').textContent = t==='overview'? '仪表盘' : t==='matches'?'足彩':'dlt'===t?'大乐透': t==='ssq'?'双色球':'设置';
+      });
+    });
+
+    // weight sliders
+    const wOdds = document.getElementById('weightOdds'), wGua = document.getElementById('weightGua'), wNoise = document.getElementById('weightNoise');
+    [wOdds,wGua,wNoise].forEach(el=>{
+      el.addEventListener('input', ()=>{ state.weightOdds = parseFloat(wOdds.value); state.weightGua = parseFloat(wGua.value); state.weightNoise = parseFloat(wNoise.value);
+        document.getElementById('wOdds').textContent = state.weightOdds; document.getElementById('wGua').textContent = state.weightGua; document.getElementById('wNoise').textContent = state.weightNoise;
+        document.getElementById('showOdds').textContent = state.weightOdds; document.getElementById('showGua').textContent = state.weightGua; document.getElementById('showNoise').textContent = state.weightNoise;
+      });
+    });
+
+    document.getElementById('recalcAll').addEventListener('click', ()=>{ doFullRender(); showToast('AI 已全部重新演算（仅娱乐）'); });
+    document.getElementById('recalcBtn').addEventListener('click', ()=>{ doFullRender(); showToast('AI 已重新演算'); });
+
+    // gen lottery handlers
+    document.getElementById('genDlt').addEventListener('click', ()=>{ const r = genDlt(); renderDlt(r); showToast('已生成大乐透（仅娱乐）'); });
+    document.getElementById('genSsq').addEventListener('click', ()=>{ const r = genSsq(); renderSsq(r); showToast('已生成双色球（仅娱乐）'); });
+    document.getElementById('copyDlt').addEventListener('click', ()=>{ const nums = Array.from(document.getElementById('dltNumbers').querySelectorAll('.num')).map(x=>x.textContent).join(' '); navigator.clipboard?.writeText(`玄算Pro（娱乐）\\n大乐透：${nums}\\n免责声明：仅供娱乐`).then(()=>showToast('已复制大乐透（仅娱乐）')); });
+    document.getElementById('copySsq').addEventListener('click', ()=>{ const nums = Array.from(document.getElementById('ssqNumbers').querySelectorAll('.num')).map(x=>x.textContent).join(' '); navigator.clipboard?.writeText(`玄算Pro（娱乐）\\n双色球：${nums}\\n免责声明：仅供娱乐`).then(()=>showToast('已复制双色球（仅娱乐）')); });
+
+    // quick generate on start
+    document.addEventListener('DOMContentLoaded', ()=>{ doFullRender(); renderDlt(genDlt()); renderSsq(genSsq()); drawK('miniCanvas1', randomTrend(24), '#d4af37'); drawK('miniCanvas2', randomTrend(24), '#ff9a9a'); drawK('miniCanvas3', randomTrend(24), '#7ed0ff'); drawK('miniCanvas4', randomTrend(24), '#ffd54a'); });
+
+    // snapshot export (basic)
+    document.getElementById('saveSnapshot').addEventListener('click', ()=>{ showToast('请使用浏览器截图或打印为PDF以保存当前界面。') });
+
+    // small helpers
+    function drawK(elem, pts, color){ // accept canvas or id
+      const canvas = (typeof elem === 'string')? document.getElementById(elem) : elem;
+      if(!canvas) return; const ctx = canvas.getContext('2d'); const w=canvas.width, h=canvas.height;
+      ctx.clearRect(0,0,w,h); ctx.beginPath(); for(let i=0;i<pts.length;i++){ const x=i*(w/(pts.length-1)); const y=h - (pts[i]/100)*h; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+      // fill
+      ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath(); ctx.globalAlpha = 0.08; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
+    }
+    function randomTrend(len){ let v=50; const arr=[]; for(let i=0;i<len;i++){ v += (Math.random()-0.5)*10*(1-state.weightNoise*0.6); v = clamp(v,18,88); arr.push(v);} return arr; }
+
+  </script>
+</body>
+</html>

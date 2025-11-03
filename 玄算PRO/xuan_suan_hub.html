@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>玄算Pro 中控 · AI能量殿堂（交互原型）</title>
+<style>
+  :root{
+    --bg:#0b0b10;
+    --panel: rgba(255,255,255,0.03);
+    --gold1: #d4af37;
+    --gold2: #ffda7a;
+    --red: #c62f2f;
+    --muted:#9aa0a6;
+    --accent-gradient: linear-gradient(90deg,var(--gold1),var(--red));
+    --glass: rgba(255,255,255,0.02);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Microsoft YaHei","PingFang SC",system-ui,Arial;
+    background: radial-gradient(circle at 10% 10%, rgba(212,175,55,0.03), transparent 8%), var(--bg);
+    color:#eaeaea; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+  }
+  .app{
+    max-width:1400px; margin:18px auto; display:grid; grid-template-columns:240px 1fr 320px; gap:14px;
+  }
+  @media(max-width:1100px){ .app{grid-template-columns:1fr; padding:8px} .left, .right{order:2} .center{order:1} }
+
+  /* left navigation / bagua */
+  .left{
+    background:var(--panel); padding:14px; border-radius:var(--radius); border:1px solid rgba(212,175,55,0.06);
+    height:calc(100vh - 64px); overflow:auto;
+  }
+  .logo{
+    width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,var(--gold1),var(--red));margin:0 auto 10px;box-shadow:0 8px 20px rgba(0,0,0,0.6);
+  }
+  .left h3{text-align:center;margin:6px 0 2px;background:var(--accent-gradient);-webkit-background-clip:text;color:transparent}
+  .left p{color:var(--muted);text-align:center;margin:0 0 12px;font-size:13px}
+
+  /* Bagua SVG */
+  .bagua-wrap{display:flex;justify-content:center;margin:12px 0}
+  .bagua{width:160px;height:160px;cursor:grab;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.6))}
+
+  nav.menu{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  nav.menu button{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:8px;color:var(--muted);cursor:pointer;text-align:left}
+  nav.menu button.active{color:var(--gold1);border-color:rgba(212,175,55,0.12);background:linear-gradient(90deg,rgba(212,175,55,0.04),rgba(198,47,47,0.02))}
+
+  .left .footer{margin-top:18px;color:var(--muted);font-size:12px;text-align:center;border-top:1px dashed rgba(255,255,255,0.02);padding-top:12px}
+
+  /* center - main chart */
+  .center{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 64px)}
+  .chart-panel{background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.02);box-shadow:0 10px 30px rgba(0,0,0,0.6);flex:1;display:flex;flex-direction:column}
+  .chart-header{display:flex;justify-content:space-between;align-items:center}
+  .title{font-weight:800;font-size:18px}
+  .controls{display:flex;gap:8px;align-items:center}
+  .small{font-size:13px;color:var(--muted)}
+  .btn{padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+  .btn-primary{background:linear-gradient(90deg,var(--red),#ff5a5a);color:#fff}
+  .btn-ghost{background:transparent;color:var(--gold1);border:1px solid rgba(212,175,55,0.12)}
+  .chart-area{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
+  #kCanvas{background:linear-gradient(180deg, rgba(0,0,0,0.06), transparent);flex:1;border-radius:8px;border:1px solid rgba(255,255,255,0.02);height:360px}
+
+  /* subpanels under K */
+  .subpanels{display:flex;gap:12px;margin-top:12px}
+  .panel{background:var(--panel);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+  .panel .label{color:var(--muted);font-size:13px}
+  .panel .value{font-weight:800;font-size:18px;margin-top:6px}
+
+  /* orderbook and trades */
+  .orderbook{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .book-col{height:180px;overflow:auto;font-size:13px}
+  .ask{color:#ff9a9a}
+  .bid{color:#9df2b6}
+
+  /* right panel - algorithms and indicators */
+  .right{background:var(--panel);padding:12px;border-radius:var(--radius);height:calc(100vh - 64px);overflow:auto;border:1px solid rgba(255,255,255,0.02)}
+  .right h4{margin:6px 0 6px}
+  .indicator{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,0.01),transparent);margin-bottom:8px}
+  .indicator .meta{font-size:13px;color:var(--muted)}
+  .slider{width:100%}
+
+  /* footer & disclaimer */
+  .disclaimer{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px dashed rgba(255,255,255,0.02);padding-top:10px}
+
+  /* little ornament */
+  .glow{box-shadow:0 6px 22px rgba(212,175,55,0.06) inset}
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="玄算Pro 中控">
+    <!-- LEFT -->
+    <aside class="left" aria-label="侧边栏">
+      <div class="logo" role="img" aria-label="玄算Pro"></div>
+      <h3>玄算Pro</h3>
+      <p>AI 能量殿堂 · 文化化数据中台</p>
+
+      <div class="bagua-wrap">
+        <!-- 简洁八卦 SVG 动画 -->
+        <svg class="bagua" viewBox="0 0 200 200" id="baguaSvg" aria-hidden="true">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#d4af37"/><stop offset="1" stop-color="#ff9a9a"/></linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g transform="translate(100,100)" id="baguaGroup">
+            <circle r="72" fill="rgba(0,0,0,0.2)" stroke="url(#g1)" stroke-width="2"></circle>
+            <!-- 8 trigrams as wedges -->
+            <g id="trigrams"></g>
+            <circle r="22" fill="rgba(0,0,0,0.35)" stroke="rgba(212,175,55,0.15)" stroke-width="1"></circle>
+            <text x="0" y="6" text-anchor="middle" fill="#ffd98a" font-weight="800" font-size="12">玄算</text>
+          </g>
+        </svg>
+      </div>
+
+      <nav class="menu" role="navigation" aria-label="主要模块">
+        <button class="active" data-target="dashboard">仪表盘</button>
+        <button data-target="matches">足彩面板</button>
+        <button data-target="numbers">大乐透/双色球</button>
+        <button data-target="settings">设置</button>
+      </nav>
+
+      <div class="footer">
+        <div style="font-weight:700;color:var(--gold1)">AI演示（仅娱乐）</div>
+        <div style="margin-top:6px;color:var(--muted)">所有展示为模拟生成，不接入真实投注或开奖数据。</div>
+      </div>
+    </aside>
+
+    <!-- CENTER -->
+    <main class="center" role="main">
+      <section class="chart-panel" aria-label="主图面板">
+        <div class="chart-header">
+          <div class="title">主能量图 · K 线（示例） <span class="small" id="timeMark"> </span></div>
+          <div class="controls">
+            <div class="small">模式</div>
+            <select id="modeSel" style="padding:6px;border-radius:6px;background:transparent;border:1px solid rgba(255,255,255,0.03);color:#fff">
+              <option value="demo">演示模式</option>
+              <option value="smooth">平稳模式</option>
+              <option value="volatile">高波动模式</option>
+            </select>
+            <button class="btn btn-ghost" id="refreshBtn">重新演算</button>
+            <button class="btn btn-primary" id="freezeBtn">冻结动画</button>
+          </div>
+        </div>
+
+        <div class="chart-area" role="region" aria-label="K线图区">
+          <canvas id="kCanvas" width="900" height="360" role="img" aria-label="K线图"></canvas>
+          <div style="width:260px;display:flex;flex-direction:column;gap:10px">
+            <div class="panel">
+              <div class="label">AI 总览</div>
+              <div class="value" id="aiOverview">加载中...</div>
+              <div class="small" style="margin-top:8px" id="aiNote">AI解语展示区域</div>
+            </div>
+
+            <div class="panel">
+              <div class="label">中枢能量</div>
+              <div class="value" id="centerEnergy">—</div>
+              <div class="small" style="margin-top:6px">五行：<span id="fiveElem">金·水·土</span></div>
+            </div>
+
+            <div class="panel">
+              <div class="label">最近操作（模拟）</div>
+              <div style="margin-top:8px;font-size:13px" id="recentTrades">无</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subpanels">
+          <div class="panel" style="flex:1">
+            <div class="label">盘口 (模拟)</div>
+            <div class="orderbook" style="margin-top:8px">
+              <div class="book-col" id="asks"></div>
+              <div class="book-col" id="bids"></div>
+            </div>
+          </div>
+          <div class="panel" style="width:320px">
+            <div class="label">成交流 (模拟)</div>
+            <div style="height:180px;overflow:auto;margin-top:8px" id="trades"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- optional extra panels -->
+      <section style="display:flex;gap:12px">
+        <div class="panel" style="flex:1">
+          <div class="label">多玩法示例（胜平负 / 总进球）</div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <div style="flex:1">
+              <div class="small">胜平负能量</div>
+              <div style="margin-top:6px">
+                <div style="background:var(--glass);padding:8px;border-radius:8px">
+                  <div class="small">主胜 <span id="spfHome" style="float:right">—</span></div>
+                  <div class="bar-wrap" style="margin-top:6px"><div class="bar bar-main" id="spfHomeBar" style="width:0%"></div></div>
+                  <div style="height:6px"></div>
+                  <div class="small">平 <span id="spfDraw" style="float:right">—</span></div>
+                  <div class="bar-wrap" style="margin-top:6px"><div class="bar bar-draw" id="spfDrawBar" style="width:0%"></div></div>
+                  <div style="height:6px"></div>
+                  <div class="small">客胜 <span id="spfAway" style="float:right">—</span></div>
+                  <div class="bar-wrap" style="margin-top:6px"><div class="bar bar-away" id="spfAwayBar" style="width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div style="width:180px">
+              <div class="small">总进球能量</div>
+              <div style="margin-top:6px">
+                <div class="small">0-1 <span id="tg01" style="float:right">—</span></div>
+                <div class="bar-wrap" style="margin-top:6px"><div class="bar bar-main" id="tg01Bar" style="width:0%"></div></div>
+                <div style="height:6px"></div>
+                <div class="small">2-3 <span id="tg23" style="float:right">—</span></div>
+                <div class="bar-wrap" style="margin-top:6px"><div class="bar bar-draw" id="tg23Bar" style="width:0%"></div></div>
+                <div style="height:6px"></div>
+                <div class="small">4+ <span id="tg4" style="float:right">—</span></div>
+                <div class="bar-wrap" style="margin-top:6px"><div class="bar bar-away" id="tg4Bar" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="width:300px">
+          <div class="label">权重调节（影响演算）</div>
+          <div style="margin-top:8px">
+            <div class="small">赔率权重 <span id="wOddsVal" style="float:right">0.6</span></div>
+            <input id="wOdds" type="range" min="0" max="1" step="0.05" value="0.6" class="slider">
+            <div style="height:8px"></div>
+            <div class="small">卦象权重 <span id="wGuaVal" style="float:right">0.2</span></div>
+            <input id="wGua" type="range" min="0" max="1" step="0.05" value="0.2" class="slider">
+            <div style="height:8px"></div>
+            <div class="small">噪声强度 <span id="wNoiseVal" style="float:right">0.2</span></div>
+            <input id="wNoise" type="range" min="0" max="1" step="0.05" value="0.2" class="slider">
+            <div style="height:10px"></div>
+            <button class="btn btn-primary" id="applyWeights">应用权重</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT -->
+    <aside class="right" aria-label="算法面板">
+      <h4>算法与指标</h4>
+
+      <div class="indicator"><div><div style="font-weight:700">信心指数</div><div class="meta">综合权重评分</div></div><div id="confIdx" style="font-weight:800;font-size:18px">—</div></div>
+
+      <div class="indicator"><div><div style="font-weight:700">五行热度</div><div class="meta">金/木/水/火/土</div></div><div id="elemHeat" style="font-weight:800">—</div></div>
+
+      <div class="indicator"><div><div style="font-weight:700">卦象</div><div class="meta">自动映射</div></div><div id="curGua" style="font-weight:800">—</div></div>
+
+      <div style="margin-top:12px">
+        <div style="font-weight:700">AI结语</div>
+        <div id="aiText" style="margin-top:8px;color:#efe7d1">等待演算…</div>
+      </div>
+
+      <div class="disclaimer">
+        <strong>免责声明</strong><br>
+        本系统为产品原型 & 可视化演示，所有数据为模拟生成或随机化处理。严禁将本系统输出用于任何真实投注或资金决策。请遵守当地法律法规。
+      </div>
+    </aside>
+  </div>
+
+<script>
+/* ========= Utilities ========= */
+function rand(min,max){ return Math.random()*(max-min)+min; }
+function rint(a,b){ return Math.floor(rand(a,b+1)); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function pad(n){ return n<10? '0'+n : ''+n; }
+
+/* ========= Bagua render ========= */
+(function renderBagua(){
+  const g = document.getElementById('trigrams');
+  const names = ['乾','兑','离','震','巽','坎','艮','坤'];
+  for(let i=0;i<8;i++){
+    const angle = (i/8)*Math.PI*2;
+    const x = Math.cos(angle)*52, y = Math.sin(angle)*52;
+    const gEl = document.createElementNS('http://www.w3.org/2000/svg','g');
+    gEl.setAttribute('transform',`translate(${x},${y})`);
+    // ring
+    const circ = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circ.setAttribute('r',14);
+    circ.setAttribute('fill','rgba(0,0,0,0.32)');
+    circ.setAttribute('stroke','rgba(212,175,55,0.12)');
+    circ.setAttribute('stroke-width','1');
+    gEl.appendChild(circ);
+    const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x','0'); txt.setAttribute('y','6'); txt.setAttribute('text-anchor','middle');
+    txt.setAttribute('fill','#ffd98a'); txt.setAttribute('font-weight','700'); txt.setAttribute('font-size','10');
+    txt.textContent = names[i];
+    gEl.appendChild(txt);
+    g.appendChild(gEl);
+  }
+  // rotate animation
+  let ang = 0; let animOn = true;
+  const group = document.getElementById('baguaGroup');
+  document.getElementById('baguaSvg').addEventListener('mouseenter', ()=> animOn=false);
+  document.getElementById('baguaSvg').addEventListener('mouseleave', ()=> animOn=true);
+  function loop(){ if(animOn){ ang += 0.3; group.setAttribute('transform','translate(100,100) rotate('+ang+')'); } requestAnimationFrame(loop); }
+  loop();
+})();
+
+/* ========= K-line simulator (simple candlestick drawing) ========= */
+const kCanvas = document.getElementById('kCanvas');
+const kCtx = kCanvas.getContext('2d');
+let kData = []; // array of {o,h,l,c,vol,time}
+let animId = null;
+let frozen = false;
+
+function genKData(points=80, base=107000, vol=1000, mode='demo', weightNoise=0.2){
+  const arr=[];
+  let prev = base;
+  for(let i=0;i<points;i++){
+    const drift = (mode==='smooth'? rand(-vol*0.3, vol*0.3) : mode==='volatile'? rand(-vol*2, vol*2) : rand(-vol, vol));
+    const noise = (Math.random()-0.5)*vol*weightNoise;
+    const o = prev;
+    const c = clamp(prev + drift + noise, base*0.85, base*1.15);
+    const h = Math.max(o,c) + rand(0, vol*0.5);
+    const l = Math.min(o,c) - rand(0, vol*0.5);
+    const volv = Math.round(Math.abs(c-o)+rand(10,500));
+    arr.push({o:Math.round(o),h:Math.round(h),l:Math.round(l),c:Math.round(c),vol:volv, time: i});
+    prev = c;
+  }
+  return arr;
+}
+
+function drawK(data){
+  const ctx = kCtx; const w=kCanvas.width, h=kCanvas.height;
+  ctx.clearRect(0,0,w,h);
+  // background grid
+  ctx.fillStyle = 'rgba(255,255,255,0.01)'; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+  for(let i=0;i<6;i++){ ctx.beginPath(); ctx.moveTo(0, i*h/6); ctx.lineTo(w, i*h/6); ctx.stroke(); }
+  // find price range
+  const prices = data.flatMap(d=>[d.h,d.l]);
+  const pmax = Math.max(...prices), pmin = Math.min(...prices);
+  const margin = (pmax - pmin) * 0.08;
+  const top = pmax + margin, bottom = pmin - margin;
+  // draw candles
+  const step = w/data.length;
+  for(let i=0;i<data.length;i++){
+    const d = data[i];
+    const x = i*step + step*0.1;
+    const cw = step*0.6;
+    const yH = ((top - d.h)/(top-bottom))*h;
+    const yL = ((top - d.l)/(top-bottom))*h;
+    const yO = ((top - d.o)/(top-bottom))*h;
+    const yC = ((top - d.c)/(top-bottom))*h;
+    // wick
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.moveTo(x+cw/2, yH); ctx.lineTo(x+cw/2, yL); ctx.stroke();
+    // body
+    const up = d.c >= d.o;
+    ctx.fillStyle = up ? 'rgba(157,242,182,0.95)' : 'rgba(255,156,156,0.95)';
+    ctx.fillRect(x, Math.min(yO,yC), cw, Math.abs(yO-yC) || 1);
+  }
+  // draw smoothed energy line (gold)
+  ctx.beginPath();
+  const smooth = data.map(d => (d.h + d.l + d.c + d.o)/4);
+  for(let i=0;i<smooth.length;i++){
+    const val = smooth[i], x = i*step + step*0.4, y = ((top - val)/(top-bottom))*h;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle = 'rgba(212,175,55,0.95)'; ctx.lineWidth = 2; ctx.stroke();
+  // draw price label
+  const last = data[data.length-1];
+  document.getElementById('timeMark').textContent = ' 最后价 ' + last.c;
+  document.getElementById('aiOverview').textContent = '信心 ' + rint(40,95) + '/100';
+}
+
+function animateK(){
+  if(frozen) return;
+  // shift data and push new
+  kData.shift();
+  const last = kData[kData.length-1];
+  const nextBase = last.c;
+  const newPoint = genKData(1, nextBase, 800, document.getElementById('modeSel').value, parseFloat(document.getElementById('wNoise').value))[0];
+  kData.push(newPoint);
+  drawK(kData);
+  // simulate trades & orderbook each frame
+  simulateOrderbook();
+  simulateTrades();
+  // update panels
+  updatePanels();
+  animId = setTimeout(animateK, 700);
+}
+
+/* ========= Panels & simulated data ========= */
+function simulateOrderbook(){
+  const asksEl = document.getElementById('asks');
+  const bidsEl = document.getElementById('bids');
+  asksEl.innerHTML = ''; bidsEl.innerHTML = '';
+  const mid = kData[kData.length-1].c;
+  for(let i=10;i>=1;i--){
+    const price = (mid + i*10).toFixed(2);
+    const vol = (Math.random()*5).toFixed(4);
+    const row = `<div style="display:flex;justify-content:space-between;padding:4px 2px;color:rgba(255,255,255,0.7)"><div class="ask">${price}</div><div class="small">${vol}</div></div>`;
+    asksEl.innerHTML += row;
+  }
+  for(let i=1;i<=10;i++){
+    const price = (mid - i*10).toFixed(2);
+    const vol = (Math.random()*6).toFixed(4);
+    const row = `<div style="display:flex;justify-content:space-between;padding:4px 2px;color:rgba(255,255,255,0.7)"><div class="bid">${price}</div><div class="small">${vol}</div></div>`;
+    bidsEl.innerHTML += row;
+  }
+}
+
+function simulateTrades(){
+  const el = document.getElementById('trades');
+  const mid = kData[kData.length-1].c;
+  // push a few lines
+  const side = Math.random() > 0.5 ? 'buy' : 'sell';
+  const price = (mid + (Math.random()-0.5)*120).toFixed(2);
+  const amt = (Math.random()*0.02).toFixed(5);
+  const time = new Date().toLocaleTimeString();
+  const line = `<div style="display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px dashed rgba(255,255,255,0.02)"><div style="color:${side==='buy'?'#9df2b6':'#ff9a9a'}">${price}</div><div>${amt}</div><div style="color:var(--muted);font-size:12px">${time}</div></div>`;
+  el.innerHTML = line + el.innerHTML;
+  // cap
+  if(el.children.length > 40) el.removeChild(el.lastChild);
+  // recent trades
+  const rt = document.getElementById('recentTrades');
+  rt.innerHTML = el.children[0].innerHTML;
+}
+
+/* ========= Multi-play module update ========= */
+function updateSPFAndTG(){
+  // derive from last kData (simulate using price volatility)
+  const last = kData[kData.length-1];
+  const volatility = Math.abs(kData[kData.length-1].c - kData[kData.length-2].c);
+  const oddsWeight = parseFloat(document.getElementById('wOdds').value);
+  const guaWeight = parseFloat(document.getElementById('wGua').value);
+  const noise = parseFloat(document.getElementById('wNoise').value);
+  // base percentages
+  let h = clamp(40 - volatility/10 * oddsWeight*10 + (Math.random()-0.5)*10*noise, 8, 86);
+  let d = clamp(30 + (Math.random()-0.5)*8*noise, 5, 70);
+  let a = clamp(100 - h - d, 2, 90);
+  h = Math.round(h); d = Math.round(d); a = Math.round(a);
+  document.getElementById('spfHome').textContent = h; document.getElementById('spfDraw').textContent = d; document.getElementById('spfAway').textContent = a;
+  document.getElementById('spfHomeBar').style.width = h + '%';
+  document.getElementById('spfDrawBar').style.width = d + '%';
+  document.getElementById('spfAwayBar').style.width = a + '%';
+  // total goals
+  const t0 = clamp(20 + Math.random()*12 - volatility/50*100, 6, 88);
+  const t1 = clamp(45 + Math.random()*12, 10, 92);
+  const t2 = clamp(100 - t0 - t1, 4, 90);
+  document.getElementById('tg01').textContent = Math.round(t0); document.getElementById('tg23').textContent = Math.round(t1); document.getElementById('tg4').textContent = Math.round(t2);
+  document.getElementById('tg01Bar').style.width = Math.round(t0) + '%';
+  document.getElementById('tg23Bar').style.width = Math.round(t1) + '%';
+  document.getElementById('tg4Bar').style.width = Math.round(t2) + '%';
+}
+
+/* ========= Panels update and AI text generation ========= */
+function updatePanels(){
+  // AI text
+  const conf = rint(30,95);
+  document.getElementById('confIdx').textContent = conf + '/100';
+  // five elem heat mock
+  const elems = ['金','木','水','火','土']; const heats = elems.map(e=> Math.round(rand(10,90)));
+  const maxIdx = heats.indexOf(Math.max(...heats));
+  document.getElementById('elemHeat').textContent = elems[maxIdx] + ' ' + heats[maxIdx];
+  // cur gua random
+  const guas = ['乾为天','兑为泽','艮为山','坎为水','离为火'];
+  const curGua = guas[rint(0,guas.length-1)];
+  document.getElementById('curGua').textContent = curGua;
+  // ai text composition
+  const aiLines = [
+    `卦象：${curGua} · AI感知：能量 ${rint(30,95)}/100。`,
+    '中枢显示波动聚集，末段动能或将释放。',
+    '策略提示（娱乐）：观察趋势拐点与能量回撤。'
+  ];
+  document.getElementById('aiText').textContent = aiLines.join(' ');
+  document.getElementById('centerEnergy').textContent = rint(20,98);
+  // update overview
+  document.getElementById('aiOverview').textContent = '信心 ' + rint(40,95) + '/100';
+  // update spf/tg
+  updateSPFAndTG();
+}
+
+/* ========= Control handlers ========= */
+document.getElementById('refreshBtn').addEventListener('click', ()=>{
+  if(animId) clearTimeout(animId);
+  kData = genKData(80, kData[kData.length-1].c, 1000, document.getElementById('modeSel').value, parseFloat(document.getElementById('wNoise').value));
+  drawK(kData); simulateOrderbook(); simulateTrades(); updatePanels();
+  if(!frozen) animateK();
+  showToast('AI已重新演算（模拟）');
+});
+
+document.getElementById('freezeBtn').addEventListener('click', ()=>{
+  frozen = !frozen;
+  document.getElementById('freezeBtn').textContent = frozen ? '解冻动画' : '冻结动画';
+  if(!frozen) animateK();
+});
+
+document.getElementById('applyWeights').addEventListener('click', ()=>{
+  document.getElementById('wOddsVal').textContent = document.getElementById('wOdds').value;
+  document.getElementById('wGuaVal').textContent = document.getElementById('wGua').value;
+  document.getElementById('wNoiseVal').textContent = document.getElementById('wNoise').value;
+  showToast('权重已应用（仅影响演示）');
+  // re-run a short simulation to show effect
+  if(animId) clearTimeout(animId);
+  kData = genKData(80, kData[kData.length-1].c, 900 + 400*parseFloat(document.getElementById('wNoise').value), document.getElementById('modeSel').value, parseFloat(document.getElementById('wNoise').value));
+  drawK(kData); updatePanels();
+  if(!frozen) animateK();
+});
+
+/* ========= simulate initial data & start ========= */
+kData = genKData(80, 107000, 900, 'demo', 0.2);
+drawK(kData); simulateOrderbook(); updatePanels(); animateK();
+
+/* ========= simple toasts ========= */
+function showToast(msg){ const t = document.createElement('div'); t.textContent = msg; t.className='toast'; document.body.appendChild(t); setTimeout(()=>t.classList.add('show'),10); setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>document.body.removeChild(t),300); },1600); }
+</script>
+</body>
+</html>

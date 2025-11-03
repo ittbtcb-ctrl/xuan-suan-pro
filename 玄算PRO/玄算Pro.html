@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玄算Pro · AI能量殿堂</title>
+<style>
+:root {
+  --bg-dark: #0a0815;
+  --bg-panel: rgba(20, 15, 40, 0.8);
+  --gold-primary: #d4af37;
+  --gold-secondary: #ffda7a;
+  --red-energy: #ff3366;
+  --blue-energy: #3366ff;
+  --green-energy: #33cc33;
+  --text-primary: #f0e6d2;
+  --text-secondary: #b8ab90;
+  --accent-purple: #8b5cf6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  background: 
+    radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 25%),
+    radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 25%),
+    var(--bg-dark);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app-container {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  padding: 20px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* 左侧导航 - 国潮风格 */
+.sidebar {
+  background: var(--bg-panel);
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.logo-section {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.logo {
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle, var(--gold-primary), var(--accent-purple));
+  border-radius: 50%;
+  margin: 0 auto 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: white;
+  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+}
+
+.logo-text {
+  font-size: 24px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--gold-primary), var(--gold-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.tagline {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* 八卦装饰 */
+.bagua-decoration {
+  width: 120px;
+  height: 120px;
+  margin: 20px auto;
+  position: relative;
+  animation: rotate 30s linear infinite;
+}
+
+.bagua-decoration::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 30% 30%, transparent 45%, rgba(212, 175, 55, 0.1) 46%, rgba(212, 175, 55, 0.1) 54%, transparent 55%),
+    radial-gradient(circle at 70% 70%, transparent 45%, rgba(139, 92, 246, 0.1) 46%, rgba(139, 92, 246, 0.1) 54%, transparent 55%);
+  border-radius: 50%;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 导航菜单 */
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 30px 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  font-size: 16px;
+}
+
+.nav-item:hover {
+  background: rgba(212, 175, 55, 0.05);
+  color: var(--gold-primary);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(139, 92, 246, 0.05));
+  color: var(--gold-primary);
+  border-left: 3px solid var(--gold-primary);
+}
+
+.nav-icon {
+  font-size: 20px;
+}
+
+/* 主内容区 */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 顶部横幅 */
+.hero-banner {
+  background: linear-gradient(135deg, rgba(20, 15, 40, 0.9), rgba(40, 30, 70, 0.9));
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-banner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+}
+
+.hero-title {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--gold-primary), var(--gold-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  color: var(--text-secondary);
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+/* 控制面板 */
+.control-panel {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.control-btn {
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+.control-btn:hover {
+  background: rgba(212, 175, 55, 0.1);
+  transform: translateY(-2px);
+}
+
+.control-btn.primary {
+  background: linear-gradient(135deg, var(--red-energy), #ff5a5a);
+  color: white;
+  box-shadow: 0 4px 15px rgba(255, 51, 102, 0.3);
+}
+
+/* 内容网格 */
+.content-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+/* 主图表区 */
+.chart-section {
+  background: var(--bg-panel);
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 能量流图 */
+.energy-flow {
+  height: 300px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.flow-path {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+  top: 50%;
+  opacity: 0.3;
+}
+
+.energy-node {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold-primary);
+  box-shadow: 0 0 15px var(--gold-primary);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* 数据卡片 */
+.data-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.data-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.card-label {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.card-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--gold-primary);
+}
+
+.card-note {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* 侧边面板 */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* AI解读面板 */
+.ai-insight {
+  background: var(--bg-panel);
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.insight-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.insight-icon {
+  font-size: 24px;
+  color: var(--gold-primary);
+}
+
+.insight-content {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  border-left: 3px solid var(--gold-primary);
+}
+
+.insight-text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.insight-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.insight-tag {
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--gold-primary);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+/* 能量分布 */
+.energy-distribution {
+  background: var(--bg-panel);
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.distribution-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.distribution-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.distribution-label {
+  width: 80px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.distribution-bar {
+  flex: 1;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.distribution-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 1s ease;
+}
+
+.distribution-value {
+  width: 40px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 生辰八字面板 */
+.bazi-panel {
+  background: var(--bg-panel);
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  margin-bottom: 20px;
+}
+
+.bazi-input {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.bazi-input select {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 8px;
+  padding: 10px;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.bazi-display {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.bazi-pillar {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.pillar-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+
+.pillar-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold-primary);
+}
+
+.pillar-element {
+  font-size: 12px;
+  color: var(--green-energy);
+  margin-top: 4px;
+}
+
+/* 财神与吉祥物 */
+.gods-panel {
+  background: var(--bg-panel);
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.gods-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-top: 16px;
+}
+
+.god-item {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.god-item:hover {
+  transform: translateY(-5px);
+  border-color: var(--gold-primary);
+  box-shadow: 0 5px 15px rgba(212, 175, 55, 0.2);
+}
+
+.god-item.active {
+  border-color: var(--gold-primary);
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.god-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.god-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  margin-bottom: 5px;
+}
+
+.god-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* 底部免责声明 */
+.disclaimer {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .data-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .gods-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .sidebar {
+    height: auto;
+  }
+  
+  .data-cards {
+    grid-template-columns: 1fr;
+  }
+  
+  .gods-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .bazi-input, .bazi-display {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <!-- 左侧导航 -->
+  <aside class="sidebar">
+    <div class="logo-section">
+      <div class="logo">⚡</div>
+      <div class="logo-text">玄算Pro</div>
+      <div class="tagline">AI能量殿堂 · 文化化数据中台</div>
+    </div>
+    
+    <div class="bagua-decoration"></div>
+    
+    <nav class="nav-menu">
+      <button class="nav-item active">
+        <span class="nav-icon">📊</span>
+        <span>能量仪表盘</span>
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon">⚽</span>
+        <span>赛事能量场</span>
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon">🔢</span>
+        <span>数字运势仪</span>
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon">🎮</span>
+        <span>交互演武场</span>
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon">⚙️</span>
+        <span>系统设置</span>
+      </button>
+    </nav>
+    
+    <div class="disclaimer">
+      <strong>AI演示（仅娱乐）</strong><br>
+      所有展示为模拟生成，不构成任何投资或购彩建议
+    </div>
+  </aside>
+  
+  <!-- 主内容区 -->
+  <main class="main-content">
+    <!-- 顶部横幅 -->
+    <section class="hero-banner">
+      <h1 class="hero-title">AI能量殿堂</h1>
+      <p class="hero-subtitle">融合易经智慧与AI演算，让数据拥有文化温度</p>
+      
+      <div class="control-panel">
+        <button class="control-btn">
+          <span>🔄</span>
+          <span>重新演算</span>
+        </button>
+        <button class="control-btn">
+          <span>🎲</span>
+          <span>随机扰动</span>
+        </button>
+        <button class="control-btn primary">
+          <span>⚡</span>
+          <span>启动能量流</span>
+        </button>
+        <button class="control-btn">
+          <span>📈</span>
+          <span>切换视图</span>
+        </button>
+      </div>
+    </section>
+    
+    <!-- 生辰八字面板 -->
+    <section class="bazi-panel">
+      <h2 class="section-title">
+        <span>📅</span>
+        <span>生辰八字能量分析</span>
+      </h2>
+      
+      <div class="bazi-input">
+        <select id="year">
+          <option value="">选择年份</option>
+          <option value="1990">1990年 (庚午)</option>
+          <option value="1991">1991年 (辛未)</option>
+          <option value="1992">1992年 (壬申)</option>
+          <option value="1993">1993年 (癸酉)</option>
+          <option value="1994">1994年 (甲戌)</option>
+        </select>
+        <select id="month">
+          <option value="">选择月份</option>
+          <option value="1">正月 (寅)</option>
+          <option value="2">二月 (卯)</option>
+          <option value="3">三月 (辰)</option>
+          <option value="4">四月 (巳)</option>
+          <option value="5">五月 (午)</option>
+        </select>
+        <select id="day">
+          <option value="">选择日期</option>
+          <option value="1">1日</option>
+          <option value="5">5日</option>
+          <option value="10">10日</option>
+          <option value="15">15日</option>
+          <option value="20">20日</option>
+        </select>
+        <select id="hour">
+          <option value="">选择时辰</option>
+          <option value="0">子时 (23-1)</option>
+          <option value="1">丑时 (1-3)</option>
+          <option value="3">寅时 (3-5)</option>
+          <option value="5">卯时 (5-7)</option>
+          <option value="7">辰时 (7-9)</option>
+        </select>
+      </div>
+      
+      <div class="bazi-display">
+        <div class="bazi-pillar">
+          <div class="pillar-label">年柱</div>
+          <div class="pillar-value" id="yearPillar">庚午</div>
+          <div class="pillar-element">金·火</div>
+        </div>
+        <div class="bazi-pillar">
+          <div class="pillar-label">月柱</div>
+          <div class="pillar-value" id="monthPillar">丙寅</div>
+          <div class="pillar-element">火·木</div>
+        </div>
+        <div class="bazi-pillar">
+          <div class="pillar-label">日柱</div>
+          <div class="pillar-value" id="dayPillar">甲子</div>
+          <div class="pillar-element">木·水</div>
+        </div>
+        <div class="bazi-pillar">
+          <div class="pillar-label">时柱</div>
+          <div class="pillar-value" id="hourPillar">壬子</div>
+          <div class="pillar-element">水·水</div>
+        </div>
+      </div>
+      
+      <div style="margin-top: 16px; text-align: center;">
+        <button class="control-btn primary" id="analyzeBazi">
+          <span>🔮</span>
+          <span>分析八字能量</span>
+        </button>
+      </div>
+    </section>
+    
+    <!-- 内容网格 -->
+    <div class="content-grid">
+      <!-- 主图表区 -->
+      <section class="chart-section">
+        <h2 class="section-title">
+          <span>📈</span>
+          <span>主能量趋势图</span>
+        </h2>
+        
+        <div class="energy-flow" id="energyFlow">
+          <!-- 能量流将通过JS动态生成 -->
+        </div>
+        
+        <div class="data-cards">
+          <div class="data-card">
+            <div class="card-label">中枢能量</div>
+            <div class="card-value" id="centralEnergy">87</div>
+            <div class="card-note">五行: 金·水·土</div>
+          </div>
+          <div class="data-card">
+            <div class="card-label">信心指数</div>
+            <div class="card-value" id="confidenceIndex">76</div>
+            <div class="card-note">AI综合评估</div>
+          </div>
+          <div class="data-card">
+            <div class="card-label">卦象</div>
+            <div class="card-value" id="guaSymbol">乾为天</div>
+            <div class="card-note">自动映射</div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- 侧边面板 -->
+      <div class="side-panel">
+        <!-- AI解读 -->
+        <section class="ai-insight">
+          <div class="insight-header">
+            <span class="insight-icon">🧠</span>
+            <h3>AI解语</h3>
+          </div>
+          <div class="insight-content">
+            <p class="insight-text" id="aiInterpretation">能量趋稳，组合完成。中枢显示波动聚集，末段动能或将释放。</p>
+            <div class="insight-tags">
+              <span class="insight-tag">稳健型</span>
+              <span class="insight-tag">能量聚集</span>
+              <span class="insight-tag">趋势向上</span>
+            </div>
+          </div>
+        </section>
+        
+        <!-- 财神与吉祥物 -->
+        <section class="gods-panel">
+          <h3 class="section-title">财神与吉祥物</h3>
+          <div class="gods-grid">
+            <div class="god-item active" data-god="caishen">
+              <div class="god-icon">💰</div>
+              <div class="god-name">财神</div>
+              <div class="god-desc">招财进宝</div>
+            </div>
+            <div class="god-item" data-god="fulu">
+              <div class="god-icon">🦌</div>
+              <div class="god-name">福禄寿</div>
+              <div class="god-desc">福气满满</div>
+            </div>
+            <div class="god-item" data-god="ruyi">
+              <div class="god-icon">🔑</div>
+              <div class="god-name">如意</div>
+              <div class="god-desc">万事如意</div>
+            </div>
+            <div class="god-item" data-god="jinyin">
+              <div class="god-icon">🐠</div>
+              <div class="god-name">金蟾</div>
+              <div class="god-desc">吐宝发财</div>
+            </div>
+            <div class="god-item" data-god="qilin">
+              <div class="god-icon">🦄</div>
+              <div class="god-name">麒麟</div>
+              <div class="god-desc">祥瑞之兆</div>
+            </div>
+            <div class="god-item" data-god="long">
+              <div class="god-icon">🐉</div>
+              <div class="god-name">龙</div>
+              <div class="god-desc">权势力量</div>
+            </div>
+          </div>
+          <div style="margin-top: 16px; text-align: center;">
+            <button class="control-btn" id="blessMe">
+              <span>🙏</span>
+              <span>祈求祝福</span>
+            </button>
+          </div>
+        </section>
+        
+        <!-- 能量分布 -->
+        <section class="energy-distribution">
+          <h3 class="section-title">能量分布</h3>
+          <div class="distribution-bars">
+            <div class="distribution-item">
+              <div class="distribution-label">胜平负</div>
+              <div class="distribution-bar">
+                <div class="distribution-fill" style="width: 65%; background: var(--red-energy);"></div>
+              </div>
+              <div class="distribution-value">65%</div>
+            </div>
+            <div class="distribution-item">
+              <div class="distribution-label">总进球</div>
+              <div class="distribution-bar">
+                <div class="distribution-fill" style="width: 42%; background: var(--blue-energy);"></div>
+              </div>
+              <div class="distribution-value">42%</div>
+            </div>
+            <div class="distribution-item">
+              <div class="distribution-label">让球趋势</div>
+              <div class="distribution-bar">
+                <div class="distribution-fill" style="width: 78%; background: var(--gold-primary);"></div>
+              </div>
+              <div class="distribution-value">78%</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// 初始化能量流动画
+function initEnergyFlow() {
+  const container = document.getElementById('energyFlow');
+  
+  // 创建流动路径
+  for (let i = 0; i < 5; i++) {
+    const path = document.createElement('div');
+    path.className = 'flow-path';
+    path.style.top = `${20 + i * 15}%`;
+    container.appendChild(path);
+  }
+  
+  // 创建能量节点
+  for (let i = 0; i < 20; i++) {
+    const node = document.createElement('div');
+    node.className = 'energy-node';
+    node.style.left = `${Math.random() * 100}%`;
+    node.style.top = `${20 + Math.floor(i / 4) * 15}%`;
+    node.style.animationDelay = `${Math.random() * 2}s`;
+    node.style.background = i % 2 === 0 ? 'var(--gold-primary)' : 'var(--accent-purple)';
+    container.appendChild(node);
+  }
+}
+
+// 更新数据
+function updateData() {
+  // 模拟数据更新
+  document.getElementById('centralEnergy').textContent = Math.floor(60 + Math.random() * 40);
+  document.getElementById('confidenceIndex').textContent = Math.floor(50 + Math.random() * 50);
+  
+  // 随机卦象
+  const guas = ['乾为天', '坤为地', '坎为水', '离为火', '震为雷', '巽为风', '艮为山', '兑为泽'];
+  document.getElementById('guaSymbol').textContent = guas[Math.floor(Math.random() * guas.length)];
+  
+  // 随机AI解读
+  const interpretations = [
+    "能量趋稳，组合完成。中枢显示波动聚集，末段动能或将释放。",
+    "卦象显示阴阳平衡，当前趋势稳定，建议观察能量回撤点。",
+    "五行中金水旺盛，主队气势如虹，然需防久攻不下之象。",
+    "天时过半，地利相佐，人和稍欠。此局宜稳中求进。",
+    "离火明艳，攻势如潮，然需戒骄戒躁，防盛极而衰。"
+  ];
+  document.getElementById('aiInterpretation').textContent = 
+    interpretations[Math.floor(Math.random() * interpretations.length)];
+}
+
+// 生辰八字分析
+function analyzeBazi() {
+  const year = document.getElementById('year').value;
+  const month = document.getElementById('month').value;
+  const day = document.getElementById('day').value;
+  const hour = document.getElementById('hour').value;
+  
+  if (!year || !month || !day || !hour) {
+    alert('请完整填写生辰八字信息');
+    return;
+  }
+  
+  // 模拟八字计算（实际应用需要复杂的八字算法）
+  const yearStems = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  const yearBranches = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  const monthStems = ['丙', '丁', '戊', '己', '庚', '辛', '壬', '癸', '甲', '乙'];
+  const dayStems = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  const hourStems = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  
+  const yearIndex = (parseInt(year) - 4) % 10;
+  const monthIndex = (parseInt(month) + 1) % 10;
+  const dayIndex = (parseInt(day)) % 10;
+  const hourIndex = (parseInt(hour) / 2) % 10;
+  
+  document.getElementById('yearPillar').textContent = 
+    yearStems[yearIndex] + yearBranches[(parseInt(year) - 4) % 12];
+  document.getElementById('monthPillar').textContent = 
+    monthStems[monthIndex] + yearBranches[parseInt(month) + 1];
+  document.getElementById('dayPillar').textContent = 
+    dayStems[dayIndex] + yearBranches[parseInt(day) % 12];
+  document.getElementById('hourPillar').textContent = 
+    hourStems[hourIndex] + yearBranches[parseInt(hour) / 2];
+  
+  // 更新AI解读，加入八字分析
+  const baziInterpretations = [
+    "八字显示金水相生，今日运势与能量场高度契合，宜积极进取。",
+    "五行木火通明，思维活跃，但需注意能量过于分散，建议集中优势。",
+    "土重金埋，需破土而出，今日宜稳扎稳打，不宜冒进。",
+    "水火既济，阴阳调和，能量场与个人气场高度匹配，运势亨通。"
+  ];
+  
+  const currentInterpretation = document.getElementById('aiInterpretation').textContent;
+  document.getElementById('aiInterpretation').textContent = 
+    baziInterpretations[Math.floor(Math.random() * baziInterpretations.length)] + " " + currentInterpretation;
+  
+  // 显示成功消息
+  alert('八字能量分析完成！已融入整体能量场计算。');
+}
+
+// 祈求祝福
+function requestBlessing() {
+  const activeGod = document.querySelector('.god-item.active');
+  if (!activeGod) return;
+  
+  const godName = activeGod.querySelector('.god-name').textContent;
+  const blessings = {
+    '财神': ['财源广进', '日进斗金', '生意兴隆', '招财进宝'],
+    '福禄寿': ['福星高照', '健康长寿', '禄位高升', '万事如意'],
+    '如意': ['心想事成', '万事如意', '一帆风顺', '吉祥安康'],
+    '金蟾': ['财源滚滚', '吐宝发财', '金银满屋', '富贵吉祥'],
+    '麒麟': ['祥瑞降临', '事业腾达', '家庭和睦', '好运连连'],
+    '龙': ['龙马精神', '权势增长', '事业腾飞', '大展宏图']
+  };
+  
+  const godBlessings = blessings[godName] || ['心想事成', '万事如意'];
+  const randomBlessing = godBlessings[Math.floor(Math.random() * godBlessings.length)];
+  
+  // 更新AI解读，加入祝福
+  const currentInterpretation = document.getElementById('aiInterpretation').textContent;
+  document.getElementById('aiInterpretation').textContent = 
+    `${godName}祝福：${randomBlessing}！` + " " + currentInterpretation;
+  
+  // 短暂提升信心指数
+  const currentConfidence = parseInt(document.getElementById('confidenceIndex').textContent);
+  document.getElementById('confidenceIndex').textContent = Math.min(100, currentConfidence + 5);
+  
+  // 显示祝福消息
+  alert(`${godName}已赐福：${randomBlessing}！`);
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded', function() {
+  initEnergyFlow();
+  
+  // 每5秒更新一次数据
+  setInterval(updateData, 5000);
+  
+  // 导航点击事件
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', function() {
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+  
+  // 控制按钮点击事件
+  document.querySelectorAll('.control-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      if (this.classList.contains('primary')) {
+        // 主按钮点击效果
+        this.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          this.style.transform = '';
+        }, 150);
+        
+        // 触发数据更新
+        updateData();
+      }
+    });
+  });
+  
+  // 八字分析按钮
+  document.getElementById('analyzeBazi').addEventListener('click', analyzeBazi);
+  
+  // 财神与吉祥物选择
+  document.querySelectorAll('.god-item').forEach(item => {
+    item.addEventListener('click', function() {
+      document.querySelectorAll('.god-item').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+  
+  // 祈求祝福按钮
+  document.getElementById('blessMe').addEventListener('click', requestBlessing);
+});
+</script>
+</body>
+</html>
